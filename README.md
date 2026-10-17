@@ -86,7 +86,7 @@ n   → nvim                  # Open Neovim
 cat → bat                   # Prettier cat with syntax highlighting
 d   → docker                # Docker shortcut
 p   → pnpm                  # Package manager
-ai  → opencode              # OpenCode (muse-spark free)
+ai  → opencode              # OpenCode (no default model)
 mc  → mole clean            # Mole clean command
 ms  → mole status           # Mole status command
 ```
