@@ -3,7 +3,7 @@
 
 *My personal development environment configuration*
 
-[![macOS](https://shields.io/badge/macOS-1e1e2e?logo=apple&style=for-the-badge)](https://www.apple.com/macos) [![Neovim](https://shields.io/badge/Neovim-1e1e2e?logo=neovim&style=for-the-badge)](https://neovim.io/) [![Nushell](https://shields.io/badge/Nushell-1e1e2e?logo=gnubash&style=for-the-badge)](https://www.nushell.sh/) [![Catppuccin Mocha](https://shields.io/badge/Catppuccin_Mocha-1e1e2e?logo=starship&style=for-the-badge)](https://github.com/catppuccin/catppuccin)
+[![macOS](https://shields.io/badge/macOS-1e1e2e?logo=apple&style=for-the-badge)](https://www.apple.com/macos) [![Neovim](https://shields.io/badge/Neovim-1e1e2e?logo=neovim&style=for-the-badge)](https://neovim.io/) [![Claude](https://shields.io/badge/Claude-1e1e2e?logo=claude&style=for-the-badge)](https://claude.com/claude-code) [![Nushell](https://shields.io/badge/Nushell-1e1e2e?logo=gnubash&style=for-the-badge)](https://www.nushell.sh/) [![Catppuccin Mocha](https://shields.io/badge/Catppuccin_Mocha-1e1e2e?logo=starship&style=for-the-badge)](https://github.com/catppuccin/catppuccin)
 
 </div>
 
