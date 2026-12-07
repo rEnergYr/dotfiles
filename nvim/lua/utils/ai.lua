@@ -1,7 +1,7 @@
 --[[
   Module: ai
-  Description: AI-assisted actions powered by the GitHub Copilot CLI.
-               Runs Copilot in non-interactive mode as an async job,
+  Description: AI-assisted actions powered by the Claude Code CLI.
+               Runs Claude in non-interactive mode as an async job,
                shows a spinner notification while it works, then
                reloads the file and turns the notification into a check.
 
@@ -13,10 +13,10 @@
 
   Functions:
     refactor_file() : nil
-      Asks Copilot to refactor the current file in place
+      Asks Claude to refactor the current file in place
       (cleaner code, same behavior) and reloads it when done.
     fix_file() : nil
-      Asks Copilot to fix only the current file's diagnostics.
+      Asks Claude to fix only the current file's diagnostics.
       Does nothing when there is nothing to fix.
     ask() : nil
       Asks an open question via vim.ui.input, shows a floating
@@ -57,19 +57,19 @@ local function get_notifier()
 end
 
 -- Common guards + save. Returns the file path, or nil (with a
--- notification) when there is nothing to run Copilot for.
+-- notification) when there is nothing to run Claude for.
 local function prepare()
 	if running then
-		vim.notify("Copilot task already running", vim.log.levels.WARN, { title = "Copilot" })
+		vim.notify("Claude task already running", vim.log.levels.WARN, { title = "Claude" })
 		return nil
 	end
 	local path = vim.api.nvim_buf_get_name(0)
 	if path == "" or vim.bo.buftype ~= "" then
-		vim.notify("No file to process", vim.log.levels.WARN, { title = "Copilot" })
+		vim.notify("No file to process", vim.log.levels.WARN, { title = "Claude" })
 		return nil
 	end
-	if vim.fn.executable("copilot") ~= 1 then
-		vim.notify("copilot CLI not found", vim.log.levels.ERROR, { title = "Copilot" })
+	if vim.fn.executable("claude") ~= 1 then
+		vim.notify("claude CLI not found", vim.log.levels.ERROR, { title = "Claude" })
 		return nil
 	end
 	vim.cmd("silent write")
@@ -77,18 +77,18 @@ local function prepare()
 	return path
 end
 
--- Runs Copilot on `path` with `prompt`, shows a spinner while it works,
+-- Runs Claude on `path` with `prompt`, shows a spinner while it works,
 -- reloads the file on success. `done_msg` / `noop_msg` are suffixed
 -- with the file name based on whether the file changed.
-local function run_copilot_job(path, prompt, done_msg, noop_msg)
+local function run_claude_job(path, prompt, done_msg, noop_msg)
 	local mtime_before = vim.fn.getftime(path)
 	local fname = vim.fn.fnamemodify(path, ":t")
 	local cwd = vim.fn.fnamemodify(path, ":h")
 
 	local notifier = get_notifier()
-	local notif_id = "copilot-task"
+	local notif_id = "claude-task"
 	if notifier then
-		notifier.notify("⠋ Working on " .. fname .. "…", "info", { id = notif_id, title = "Copilot", timeout = false })
+		notifier.notify("⠋ Working on " .. fname .. "…", "info", { id = notif_id, title = "Claude", timeout = false })
 	end
 
 	local frame = 0
@@ -100,7 +100,7 @@ local function run_copilot_job(path, prompt, done_msg, noop_msg)
 			if notifier then
 				notifier.notify(spin .. " Working on " .. fname .. "…", "info", {
 					id = notif_id,
-					title = "Copilot",
+					title = "Claude",
 					timeout = false,
 				})
 			end
@@ -109,7 +109,7 @@ local function run_copilot_job(path, prompt, done_msg, noop_msg)
 
 	local errors = {}
 
-	vim.fn.jobstart({ "copilot", "-p", prompt, "-s", "--model", "auto", "--allow-all-tools" }, {
+	vim.fn.jobstart({ "claude", "-p", prompt, "--permission-mode", "acceptEdits" }, {
 		cwd = cwd,
 		stdout_buffered = true,
 		stderr_buffered = true,
@@ -132,19 +132,19 @@ local function run_copilot_job(path, prompt, done_msg, noop_msg)
 					if notifier then
 						notifier.notify("✗ Task failed: " .. detail, "error", {
 							id = notif_id,
-							title = "Copilot",
+							title = "Claude",
 							timeout = 5000,
 						})
 					else
-						vim.notify("Task failed: " .. detail, vim.log.levels.ERROR, { title = "Copilot" })
+						vim.notify("Task failed: " .. detail, vim.log.levels.ERROR, { title = "Claude" })
 					end
 					return
 				end
 				if vim.api.nvim_buf_get_name(0) == path and vim.bo.modified then
 					if notifier then
-						notifier.notify("✓ Copilot finished, but the buffer has unsaved changes (:e! to load)", "warn", {
+						notifier.notify("✓ Claude finished, but the buffer has unsaved changes (:e! to load)", "warn", {
 							id = notif_id,
-							title = "Copilot",
+							title = "Claude",
 							timeout = 5000,
 						})
 					end
@@ -159,9 +159,9 @@ local function run_copilot_job(path, prompt, done_msg, noop_msg)
 					msg = noop_msg .. fname
 				end
 				if notifier then
-					notifier.notify("✓ " .. msg, "info", { id = notif_id, title = "Copilot", timeout = 3000 })
+					notifier.notify("✓ " .. msg, "info", { id = notif_id, title = "Claude", timeout = 3000 })
 				else
-					vim.notify(msg, vim.log.levels.INFO, { title = "Copilot" })
+					vim.notify(msg, vim.log.levels.INFO, { title = "Claude" })
 				end
 			end)
 		end,
@@ -178,7 +178,7 @@ function M.refactor_file()
 		.. " to be clean and idiomatic. Improve naming, structure and readability. "
 		.. "Do NOT change its behavior, public API, or logic. "
 		.. "Apply the edits directly to the file with your file tools."
-	run_copilot_job(path, prompt, "Refactor applied: ", "Nothing to refactor: ")
+	run_claude_job(path, prompt, "Refactor applied: ", "Nothing to refactor: ")
 end
 
 function M.fix_file()
@@ -214,9 +214,9 @@ function M.fix_file()
 		local notifier = get_notifier()
 		local msg = "No problems to fix"
 		if notifier then
-			notifier.notify("✓ " .. msg, "info", { title = "Copilot", timeout = 3000 })
+			notifier.notify("✓ " .. msg, "info", { title = "Claude", timeout = 3000 })
 		else
-			vim.notify(msg, vim.log.levels.INFO, { title = "Copilot" })
+			vim.notify(msg, vim.log.levels.INFO, { title = "Claude" })
 		end
 		return
 	end
@@ -226,7 +226,7 @@ function M.fix_file()
 		.. "Do NOT refactor, reformat, or change anything unrelated. "
 		.. "If a problem cannot be fixed safely, leave it untouched:\n"
 		.. table.concat(problems, "\n")
-	run_copilot_job(path, prompt, "Fixes applied: ", "Nothing to fix: ")
+	run_claude_job(path, prompt, "Fixes applied: ", "Nothing to fix: ")
 end
 
 -- Opens (or reuses) the floating window for ask(): question on top,
@@ -250,28 +250,28 @@ local function open_ask_window(question)
 		col = col,
 		style = "minimal",
 		border = "rounded",
-		title = " Copilot ",
+		title = " Claude ",
 		title_pos = "center",
 	})
 	vim.wo[win].wrap = true
 	vim.wo[win].linebreak = true
 
 	vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "# ❓ " .. question, "", "⠋ Working…" })
-	vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = buf, silent = true, desc = "Close Copilot answer" })
-	vim.keymap.set("n", "<Esc>", "<cmd>close<CR>", { buffer = buf, silent = true, desc = "Close Copilot answer" })
+	vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = buf, silent = true, desc = "Close Claude answer" })
+	vim.keymap.set("n", "<Esc>", "<cmd>close<CR>", { buffer = buf, silent = true, desc = "Close Claude answer" })
 	return buf, win
 end
 
 function M.ask()
 	if running then
-		vim.notify("Copilot task already running", vim.log.levels.WARN, { title = "Copilot" })
+		vim.notify("Claude task already running", vim.log.levels.WARN, { title = "Claude" })
 		return
 	end
-	if vim.fn.executable("copilot") ~= 1 then
-		vim.notify("copilot CLI not found", vim.log.levels.ERROR, { title = "Copilot" })
+	if vim.fn.executable("claude") ~= 1 then
+		vim.notify("claude CLI not found", vim.log.levels.ERROR, { title = "Claude" })
 		return
 	end
-	vim.ui.input({ prompt = "Ask Copilot: " }, function(question)
+	vim.ui.input({ prompt = "Ask Claude: " }, function(question)
 		if question == nil or question == "" then
 			return
 		end
@@ -279,7 +279,7 @@ function M.ask()
 	end)
 end
 
--- Runs the Copilot job for an already-validated question string.
+-- Runs the Claude job for an already-validated question string.
 function M._ask_run(question)
 	local path = vim.api.nvim_buf_get_name(0)
 	if vim.bo.buftype ~= "" then
@@ -320,7 +320,7 @@ function M._ask_run(question)
 		.. "Otherwise do NOT touch any file, just answer directly and concisely: "
 		.. "max 12 short lines, markdown for code, no long paragraph, same language as the question."
 
-	vim.fn.jobstart({ "copilot", "-p", prompt, "-s", "--model", "auto", "--allow-all-tools" }, {
+	vim.fn.jobstart({ "claude", "-p", prompt, "--permission-mode", "acceptEdits" }, {
 		cwd = cwd,
 		stdout_buffered = true,
 		stderr_buffered = true,
@@ -374,9 +374,9 @@ function M._ask_run(question)
 					if vim.bo[target_buf].modified then
 						if file_changed then
 							vim.notify(
-								"Copilot finished, but the buffer has unsaved changes (:e! to load)",
+								"Claude finished, but the buffer has unsaved changes (:e! to load)",
 								vim.log.levels.WARN,
-								{ title = "Copilot" }
+								{ title = "Claude" }
 							)
 						end
 					else

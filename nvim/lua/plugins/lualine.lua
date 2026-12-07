@@ -1,5 +1,4 @@
 local media = require("utils.media")
-local copilot = require("utils.copilot")
 local lsp = require("utils.lsp")
 
 return {
@@ -50,8 +49,8 @@ return {
 				lualine_x = {
 					{
 						function()
-							if copilot.is_copilot_active() then
-								return " "
+							if vim.fn.executable("claude") == 1 then
+								return "󰚩 "
 							end
 							return ""
 						end,
@@ -59,7 +58,7 @@ return {
 							if vim.fn.executable("tmux") == 1 and vim.env.TMUX then
 								vim.fn.jobstart({ "tmux", "select-window", "-t", "dev:ai" }, { detach = true })
 							else
-								vim.cmd("Copilot status")
+								vim.notify("Not in tmux", vim.log.levels.WARN, { title = "Claude" })
 							end
 						end,
 					},

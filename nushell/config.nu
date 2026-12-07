@@ -28,7 +28,7 @@ alias n   = nvim
 alias cat = bat
 alias d   = docker
 alias p   = pnpm
-alias ai  = do { clear; opencode }
+alias ai  = do { clear; claude }
 alias mc  = mole clean
 alias ms  = mole status
 

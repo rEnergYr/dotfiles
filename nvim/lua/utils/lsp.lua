@@ -25,8 +25,6 @@ function M.get_primary_lsp()
 
 	-- LSP clients that are considered secondary (not language providers)
 	local secondary = {
-		["copilot"] = true,
-		["GitHub Copilot"] = true,
 		["tailwindcss"] = true,
 		["null-ls"] = true,
 		["stylua"] = true,

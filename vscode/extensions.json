@@ -1,10 +1,10 @@
 {
   "recommendations": [
+    "anthropic.claude-code",
     "bradlc.vscode-tailwindcss",
     "chamboug.js-auto-backticks",
     "dbaeumer.vscode-eslint",
     "enkia.tokyo-night",
-    "github.copilot-chat",
     "jripouteau.adonis-vscode-extension",
     "littensy.charmed-icons",
     "ms-azuretools.vscode-containers",

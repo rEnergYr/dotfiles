@@ -49,7 +49,7 @@ I also keep **Visual Studio Code** configured in these dotfiles for occasional u
 - **[Neovim](https://neovim.io/)** - Hyperextensible Vim-based text editor
   - 16+ carefully selected plugins
   - LSP configuration with TypeScript support
-  - GitHub Copilot integration (`:Copilot setup` to configure)
+  - Claude Code integration: one-shot questions, file refactor & fix (`<leader>a`)
   - Catppuccin theme
   - Noice UI enhancements
   - Blink completion
@@ -65,7 +65,7 @@ I also keep **Visual Studio Code** configured in these dotfiles for occasional u
   - Tmux-fzf integration
 
 - **[LazyGit](https://github.com/jesseduffield/lazygit)** - Git terminal UI
-  - Generate one-line Gitmoji commit messages from staged changes with GitHub Copilot
+  - Generate one-line Gitmoji commit messages from staged changes with Claude Code
 
 ### 🛠️ Code Quality
 
@@ -86,7 +86,7 @@ n   → nvim                  # Open Neovim
 cat → bat                   # Prettier cat with syntax highlighting
 d   → docker                # Docker shortcut
 p   → pnpm                  # Package manager
-ai  → opencode              # OpenCode (no default model)
+ai  → claude                # Claude Code
 mc  → mole clean            # Mole clean command
 ms  → mole status           # Mole status command
 ```
@@ -129,10 +129,6 @@ ln -s ~/.dotfiles/starship/starship.toml ~/.config/starship.toml
 
 # Neofetch
 ln -s ~/.dotfiles/neofetch/config.conf  ~/.config/neofetch/config.conf
-
-# OpenCode
-ln -s ~/.dotfiles/opencode/opencode.jsonc ~/.config/opencode/opencode.jsonc
-ln -s ~/.dotfiles/opencode/cli.json ~/.config/opencode/cli.json
 
 # LazyGit
 ln -sf ~/.dotfiles/lazygit/config.yml ($env.HOME | path join "Library/Application Support/lazygit/config.yml")

@@ -16,7 +16,6 @@ let packages = [
     "lazygit"
     "lazydocker"
     "lazysql"
-    "copilot-cli"
     "neofetch"
     "httpie"
     "bat"
@@ -24,7 +23,7 @@ let packages = [
     "node"
     "pnpm"
     "mole"
-    "anomalyco/tap/opencode-v2"
+    "claude-code"
 ]
 
 ##### ------------------------------
